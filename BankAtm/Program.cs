@@ -38,9 +38,29 @@
 
             return false;
         }
+
+        static void DisplayMenu()
+        {
+            Console.Clear();
+
+            Console.WriteLine("=====================================");
+            Console.WriteLine("         Welcome to the ATM");
+            Console.WriteLine("=====================================");
+
+            Console.WriteLine("1. Check Balance");
+            Console.WriteLine("2. Withdraw Cash");
+            Console.WriteLine("3. Deposit Cash");
+            Console.WriteLine("4. Exit");
+
+            Console.WriteLine("=====================================");
+        }
+
+
+
         static void Main(string[] args)
         {
             AuthenticateUser();
+            DisplayMenu();
         }
     }
 }
