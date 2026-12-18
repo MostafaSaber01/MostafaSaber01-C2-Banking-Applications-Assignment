@@ -86,7 +86,23 @@
 
         }
 
+        static decimal Deposit(decimal currentBalance)
+        {
+            Console.Write("Enter amount to deposit: ");
+            bool isValidAmount = decimal.TryParse(Console.ReadLine(), out decimal depositAmount);
 
+            if (!isValidAmount || depositAmount <= 0)
+            {
+                Console.WriteLine("Invalid amount. Please enter a positive number.");
+            }
+            else
+            {
+                currentBalance += depositAmount;
+                Console.WriteLine($"You have deposited: {depositAmount:N2} EGP");
+            }
+            Console.ReadLine();
+            return currentBalance;
+        }
 
         static void Main(string[] args)
         {
@@ -94,6 +110,7 @@
             DisplayMenu();
             CheckBalance(5000);
             Withdrawal(5000);
+            Deposit(5000);
         }
     }
 }
