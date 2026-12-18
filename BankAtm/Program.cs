@@ -60,7 +60,31 @@
             Console.WriteLine($"Your current balance is: {currentBalance:N2} EGP");
         }
 
+        static decimal Withdrawal(decimal currentBalance)
+        {
+            Console.Write("Enter amount to withdraw: ");
+            bool isValidAmount = decimal.TryParse(Console.ReadLine(), out decimal withdrawalAmount);
 
+            if (!isValidAmount || withdrawalAmount <= 0)
+            {
+                Console.WriteLine("Invalid amount. Please enter a positive number.");
+            }
+
+            else if (withdrawalAmount > currentBalance)
+            {
+                Console.WriteLine("Insufficient funds.");
+            }
+
+            else
+            {
+                currentBalance -= withdrawalAmount;
+                Console.WriteLine($"You have withdrawn: {withdrawalAmount:N2} EGP");
+
+            }
+
+            return currentBalance;
+
+        }
 
 
 
@@ -69,6 +93,7 @@
             AuthenticateUser();
             DisplayMenu();
             CheckBalance(5000);
+            Withdrawal(5000);
         }
     }
 }
