@@ -55,12 +55,20 @@
             Console.WriteLine("=====================================");
         }
 
+        static void CheckBalance(decimal currentBalance)
+        {
+            Console.WriteLine($"Your current balance is: {currentBalance:N2} EGP");
+        }
+
+
+
 
 
         static void Main(string[] args)
         {
             AuthenticateUser();
             DisplayMenu();
+            CheckBalance(5000);
         }
     }
 }
