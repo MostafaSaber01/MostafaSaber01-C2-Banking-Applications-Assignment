@@ -245,32 +245,122 @@ namespace BankAtm
 
         // Deposit
 
-        static decimal Deposit(decimal currentBalance)
-        {
-            Console.Write("Enter amount to deposit: ");
 
-            bool isValidAmount = decimal.TryParse(
+
+
+        static decimal Deposit(
+            decimal currentBalance,
+            ref int notes200,
+            ref int notes100)
+        {
+            // Request the number of banknotes
+
+            Console.Write("Enter the number of banknotes to deposit: ");
+
+            bool isValidAmount = int.TryParse(
                 Console.ReadLine(),
-                out decimal depositAmount
+                out int notesAmount
             );
 
-            if (!isValidAmount || depositAmount <= 0)
+            // Validate the announced number of banknotes
+
+            if (!isValidAmount || notesAmount <= 0)
             {
                 Console.WriteLine(
-                    "Invalid amount. Please enter a positive number."
+                    "Invalid input. Please enter a positive whole number."
                 );
             }
             else
             {
-                currentBalance += depositAmount;
+                // Track accepted banknotes during the current deposit
 
-                Console.WriteLine(
-                    $"You have deposited: {depositAmount:N2} EGP"
-                );
+                int notes100Count = 0;
+                int notes200Count = 0;
+                int depositedTotal = 0;
+
+                // Read and validate each banknote
+
+                for (int i = 0; i < notesAmount; i++)
+                {
+                    Console.Write($"Enter banknote #{i + 1}: ");
+
+                    if (int.TryParse(Console.ReadLine(), out int noteValue))
+                    {
+                        // Validate banknote denomination
+
+                        if (noteValue != 100 && noteValue != 200)
+                        {
+                            Console.WriteLine(
+                                "Rejected banknote. Only 100 EGP and 200 EGP banknotes are accepted."
+                            );
+                        }
+                        // Check the deposit limit
+
+                        else if ((20000 - depositedTotal) < noteValue)
+                        {
+                            Console.WriteLine(
+                                "Deposit limit exceeded. Banknote rejected."
+                            );
+
+                            break;
+                        }
+                        // Accept 100 EGP banknotes
+
+                        else if (noteValue == 100)
+                        {
+                            notes100Count++;
+                            depositedTotal += 100;
+                        }
+                        // Accept 200 EGP banknotes
+
+                        else if (noteValue == 200)
+                        {
+                            notes200Count++;
+                            depositedTotal += 200;
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine(
+                            "Invalid input. Please enter a valid banknote value."
+                        );
+                    }
+                }
+
+                // Update the ATM's banknote inventory
+
+                notes100 += notes100Count;
+                notes200 += notes200Count;
+
+                // Update the customer's balance
+
+                currentBalance += depositedTotal;
+
+                // Display the deposit result
+
+                if (depositedTotal > 0)
+                {
+                    Console.WriteLine(
+                        $"\nSuccessfully deposited: {depositedTotal:N2} EGP"
+                    );
+
+                    Console.WriteLine(
+                        $"Your new balance is: {currentBalance:N2} EGP"
+                    );
+                }
+                else
+                {
+                    Console.WriteLine(
+                        "\nNo deposit was made. No valid banknotes were accepted."
+                    );
+                }
             }
 
             return currentBalance;
         }
+
+
+
 
 
         // Exit
@@ -366,7 +456,11 @@ namespace BankAtm
                             break;
 
                         case 3:
-                            currentBalance = Deposit(currentBalance);
+                            currentBalance = Deposit(
+                                currentBalance,
+                                ref notes200,
+                                ref notes100
+                            );
                             break;
 
                         case 4:
