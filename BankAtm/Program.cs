@@ -8,6 +8,7 @@ namespace BankAtm
         static string CheckUserPin()
         {
             Console.Write("Enter Your PIN: ");
+
             return Console.ReadLine() ?? "";
         }
 
@@ -22,6 +23,7 @@ namespace BankAtm
                 if (userPin == "1234")
                 {
                     Console.WriteLine("\nAuthentication Successful!");
+
                     return true;
                 }
 
@@ -37,12 +39,11 @@ namespace BankAtm
 
             Console.WriteLine(
                 "\nSORRY! Too many failed attempts. Your account has been locked."
-
             );
-
 
             return false;
         }
+
 
         // Main Menu
 
@@ -62,6 +63,7 @@ namespace BankAtm
             Console.WriteLine("=====================================");
         }
 
+
         // Check Balance
 
         static void CheckBalance(decimal currentBalance)
@@ -71,10 +73,19 @@ namespace BankAtm
             );
         }
 
+
         // Withdrawal
 
-        static decimal Withdrawal(decimal currentBalance)
+        static void Withdrawal(
+            ref decimal currentBalance,
+            ref decimal dailyWithdrawn,
+            ref int notes200,
+            ref int notes100)
         {
+            const decimal minimumWithdrawal = 100m;
+            const decimal maximumWithdrawal = 5000m;
+            const decimal dailyWithdrawalLimit = 10000m;
+
             Console.Write("Enter amount to withdraw: ");
 
             bool isValidAmount = decimal.TryParse(
@@ -82,27 +93,155 @@ namespace BankAtm
                 out decimal withdrawalAmount
             );
 
-            if (!isValidAmount || withdrawalAmount <= 0)
+            if (!isValidAmount)
             {
                 Console.WriteLine(
-                    "Invalid amount. Please enter a positive number."
+                    "Invalid amount. Please enter a valid number."
                 );
+
+                return;
             }
-            else if (withdrawalAmount > currentBalance)
+
+
+            // Minimum Withdrawal Validation
+
+            if (withdrawalAmount < minimumWithdrawal)
             {
-                Console.WriteLine("Insufficient funds.");
+                Console.WriteLine(
+                    "Minimum withdrawal amount is 100 EGP."
+                );
+
+                return;
             }
-            else
+
+
+            // Maximum Withdrawal Validation
+
+            if (withdrawalAmount > maximumWithdrawal)
             {
-                currentBalance -= withdrawalAmount;
+                Console.WriteLine(
+                    "Maximum withdrawal amount is 5000 EGP."
+                );
+
+                return;
+            }
+
+
+            // Multiple of 100 Validation
+
+            if (withdrawalAmount % 100m != 0)
+            {
+                Console.WriteLine(
+                    "Withdrawal amount must be a multiple of 100 EGP."
+                );
+
+                return;
+            }
+
+
+            // Customer Balance Validation
+
+            if (withdrawalAmount > currentBalance)
+            {
+                Console.WriteLine(
+                    "Insufficient account balance."
+                );
+
+                return;
+            }
+
+
+            // Daily Withdrawal Limit Validation
+
+            if (dailyWithdrawn + withdrawalAmount > dailyWithdrawalLimit)
+            {
+                decimal remainingDailyLimit =
+                    dailyWithdrawalLimit - dailyWithdrawn;
 
                 Console.WriteLine(
-                    $"You have withdrawn: {withdrawalAmount:N2} EGP"
+                    $"Daily withdrawal limit exceeded. " +
+                    $"Remaining daily limit: {remainingDailyLimit:N2} EGP"
                 );
+
+                return;
             }
 
-            return currentBalance;
+
+            // Calculate Available Banknotes
+
+            int remainingAmount = (int)withdrawalAmount;
+
+            int dispensed200 = Math.Min(
+                remainingAmount / 200,
+                notes200
+            );
+
+            remainingAmount -= dispensed200 * 200;
+
+            int dispensed100 = Math.Min(
+                remainingAmount / 100,
+                notes100
+            );
+
+            remainingAmount -= dispensed100 * 100;
+
+
+            // Exact Amount Availability Validation
+
+            if (remainingAmount != 0)
+            {
+                Console.WriteLine(
+                    "ATM cannot dispense the exact requested amount."
+                );
+
+                return;
+            }
+
+
+            // Commit Withdrawal Transaction
+
+            currentBalance -= withdrawalAmount;
+
+            dailyWithdrawn += withdrawalAmount;
+
+            notes200 -= dispensed200;
+
+            notes100 -= dispensed100;
+
+
+            // Withdrawal Success Message
+
+            Console.WriteLine("\nWithdrawal Successful!");
+
+            Console.WriteLine("-------------------------------------");
+
+            Console.WriteLine(
+                $"Withdrawn Amount: {withdrawalAmount:N2} EGP"
+            );
+
+            Console.WriteLine($"200 EGP Notes: {dispensed200}");
+
+            Console.WriteLine($"100 EGP Notes: {dispensed100}");
+
+            Console.WriteLine("-------------------------------------");
+
+            Console.WriteLine(
+                $"Remaining Balance: {currentBalance:N2} EGP"
+            );
+
+            Console.WriteLine(
+                $"Daily Withdrawn: {dailyWithdrawn:N2} EGP"
+            );
+
+            Console.WriteLine(
+                $"Remaining ATM 200 EGP Notes: {notes200}"
+            );
+
+            Console.WriteLine(
+                $"Remaining ATM 100 EGP Notes: {notes100}"
+            );
         }
+
 
         // Deposit
 
@@ -133,6 +272,7 @@ namespace BankAtm
             return currentBalance;
         }
 
+
         // Exit
 
         static void Exit()
@@ -142,12 +282,12 @@ namespace BankAtm
             );
         }
 
+
         // Session Summary
 
         static void DisplaySessionSummary(
             decimal openingBalance,
-            decimal currentBalance
-        )
+            decimal currentBalance)
         {
             Console.Clear();
 
@@ -174,12 +314,15 @@ namespace BankAtm
             Console.WriteLine("=====================================");
         }
 
+
         // ATM Application
 
         static void RunApp(
             ref decimal currentBalance,
-            decimal openingBalance
-        )
+            decimal openingBalance,
+            ref decimal dailyWithdrawn,
+            ref int notes200,
+            ref int notes100)
         {
             if (!AuthenticateUser())
             {
@@ -214,7 +357,12 @@ namespace BankAtm
                             break;
 
                         case 2:
-                            currentBalance = Withdrawal(currentBalance);
+                            Withdrawal(
+                                ref currentBalance,
+                                ref dailyWithdrawn,
+                                ref notes200,
+                                ref notes100
+                            );
                             break;
 
                         case 3:
@@ -223,6 +371,7 @@ namespace BankAtm
 
                         case 4:
                             Exit();
+
                             isActiveLoop = false;
                             break;
 
@@ -250,6 +399,7 @@ namespace BankAtm
             );
         }
 
+
         // Main
 
         static void Main(string[] args)
@@ -257,9 +407,17 @@ namespace BankAtm
             decimal openingBalance = 15000m;
             decimal currentBalance = openingBalance;
 
+            decimal dailyWithdrawn = 0m;
+
+            int notes200 = 20;
+            int notes100 = 30;
+
             RunApp(
                 ref currentBalance,
-                openingBalance
+                openingBalance,
+                ref dailyWithdrawn,
+                ref notes200,
+                ref notes100
             );
         }
     }
