@@ -1,4 +1,6 @@
 ﻿
+using System;
+
 namespace BankAtm
 {
     internal class Program
@@ -80,7 +82,8 @@ namespace BankAtm
             ref decimal currentBalance,
             ref decimal dailyWithdrawn,
             ref int notes200,
-            ref int notes100)
+            ref int notes100,
+            ref decimal totalWithdrawn)
         {
             const decimal minimumWithdrawal = 100m;
             const decimal maximumWithdrawal = 5000m;
@@ -204,6 +207,8 @@ namespace BankAtm
 
             dailyWithdrawn += withdrawalAmount;
 
+            totalWithdrawn += withdrawalAmount;
+
             notes200 -= dispensed200;
 
             notes100 -= dispensed100;
@@ -245,14 +250,14 @@ namespace BankAtm
 
         // Deposit
 
-
-
-
-        static decimal Deposit(
-            decimal currentBalance,
+        static void Deposit(
+            ref decimal currentBalance,
             ref int notes200,
-            ref int notes100)
+            ref int notes100,
+            ref decimal depositedTotal)
         {
+            const decimal depositLimit = 20000m;
+
             // Request the number of banknotes
 
             Console.Write("Enter the number of banknotes to deposit: ");
@@ -262,6 +267,7 @@ namespace BankAtm
                 out int notesAmount
             );
 
+
             // Validate the announced number of banknotes
 
             if (!isValidAmount || notesAmount <= 0)
@@ -269,98 +275,115 @@ namespace BankAtm
                 Console.WriteLine(
                     "Invalid input. Please enter a positive whole number."
                 );
+
+                return;
             }
-            else
+
+
+            // Track accepted banknotes during the current deposit
+
+            int notes100Count = 0;
+            int notes200Count = 0;
+
+            decimal currentDeposit = 0m;
+
+
+            // Read and validate each banknote
+
+            for (int i = 0; i < notesAmount; i++)
             {
-                // Track accepted banknotes during the current deposit
+                Console.Write($"Enter banknote #{i + 1}: ");
 
-                int notes100Count = 0;
-                int notes200Count = 0;
-                int depositedTotal = 0;
-
-                // Read and validate each banknote
-
-                for (int i = 0; i < notesAmount; i++)
+                if (int.TryParse(
+                    Console.ReadLine(),
+                    out int noteValue))
                 {
-                    Console.Write($"Enter banknote #{i + 1}: ");
+                    // Validate banknote denomination
 
-                    if (int.TryParse(Console.ReadLine(), out int noteValue))
-                    {
-                        // Validate banknote denomination
-
-                        if (noteValue != 100 && noteValue != 200)
-                        {
-                            Console.WriteLine(
-                                "Rejected banknote. Only 100 EGP and 200 EGP banknotes are accepted."
-                            );
-                        }
-                        // Check the deposit limit
-
-                        else if ((20000 - depositedTotal) < noteValue)
-                        {
-                            Console.WriteLine(
-                                "Deposit limit exceeded. Banknote rejected."
-                            );
-
-                            break;
-                        }
-                        // Accept 100 EGP banknotes
-
-                        else if (noteValue == 100)
-                        {
-                            notes100Count++;
-                            depositedTotal += 100;
-                        }
-                        // Accept 200 EGP banknotes
-
-                        else if (noteValue == 200)
-                        {
-                            notes200Count++;
-                            depositedTotal += 200;
-                        }
-                    }
-                    else
+                    if (noteValue != 100 && noteValue != 200)
                     {
                         Console.WriteLine(
-                            "Invalid input. Please enter a valid banknote value."
+                            "Rejected banknote. Only 100 EGP and 200 EGP banknotes are accepted."
                         );
                     }
-                }
 
-                // Update the ATM's banknote inventory
+                    // Check the deposit limit
 
-                notes100 += notes100Count;
-                notes200 += notes200Count;
+                    else if (currentDeposit + noteValue > depositLimit)
+                    {
+                        Console.WriteLine(
+                            "Deposit limit exceeded. Banknote rejected."
+                        );
+                    }
 
-                // Update the customer's balance
+                    // Accept 100 EGP banknotes
 
-                currentBalance += depositedTotal;
+                    else if (noteValue == 100)
+                    {
+                        notes100Count++;
 
-                // Display the deposit result
+                        currentDeposit += 100m;
+                    }
 
-                if (depositedTotal > 0)
-                {
-                    Console.WriteLine(
-                        $"\nSuccessfully deposited: {depositedTotal:N2} EGP"
-                    );
+                    // Accept 200 EGP banknotes
 
-                    Console.WriteLine(
-                        $"Your new balance is: {currentBalance:N2} EGP"
-                    );
+                    else if (noteValue == 200)
+                    {
+                        notes200Count++;
+
+                        currentDeposit += 200m;
+                    }
                 }
                 else
                 {
                     Console.WriteLine(
-                        "\nNo deposit was made. No valid banknotes were accepted."
+                        "Invalid input. Please enter a valid banknote value."
                     );
                 }
             }
 
-            return currentBalance;
+
+            // Update the ATM's banknote inventory
+
+            notes100 += notes100Count;
+
+            notes200 += notes200Count;
+
+
+            // Update the customer's balance
+
+            if (currentDeposit > 0)
+            {
+                currentBalance += currentDeposit;
+
+                depositedTotal += currentDeposit;
+
+
+                // Display the deposit result
+
+                Console.WriteLine(
+                    $"\nSuccessfully deposited: {currentDeposit:N2} EGP"
+                );
+
+                Console.WriteLine(
+                    $"Your new balance is: {currentBalance:N2} EGP"
+                );
+
+                Console.WriteLine(
+                    $"200 EGP Notes Accepted: {notes200Count}"
+                );
+
+                Console.WriteLine(
+                    $"100 EGP Notes Accepted: {notes100Count}"
+                );
+            }
+            else
+            {
+                Console.WriteLine(
+                    "\nNo deposit was made. No valid banknotes were accepted."
+                );
+            }
         }
-
-
-
 
 
         // Exit
@@ -377,9 +400,31 @@ namespace BankAtm
 
         static void DisplaySessionSummary(
             decimal openingBalance,
+            decimal totalWithdrawn,
+            decimal depositedTotal,
             decimal currentBalance)
         {
             Console.Clear();
+
+            // Determine the balance status
+
+            string balanceStatus;
+
+            if (currentBalance > openingBalance)
+            {
+                balanceStatus = "Increased";
+            }
+            else if (currentBalance < openingBalance)
+            {
+                balanceStatus = "Decreased";
+            }
+            else
+            {
+                balanceStatus = "Unchanged";
+            }
+
+
+            // Display the session summary
 
             Console.WriteLine("=====================================");
             Console.WriteLine("           SESSION SUMMARY");
@@ -390,13 +435,21 @@ namespace BankAtm
             );
 
             Console.WriteLine(
-                $"Closing Balance : {currentBalance,15:N2} EGP"
+                $"Total Withdrawn : {totalWithdrawn,15:N2} EGP"
+            );
+
+            Console.WriteLine(
+                $"Total Deposited : {depositedTotal,15:N2} EGP"
+            );
+
+            Console.WriteLine(
+                $"Final Balance   : {currentBalance,15:N2} EGP"
             );
 
             Console.WriteLine("-------------------------------------");
 
             Console.WriteLine(
-                $"Net Change      : {currentBalance - openingBalance,15:N2} EGP"
+                $"Balance Status  : {balanceStatus}"
             );
 
             Console.WriteLine("=====================================");
@@ -412,7 +465,9 @@ namespace BankAtm
             decimal openingBalance,
             ref decimal dailyWithdrawn,
             ref int notes200,
-            ref int notes100)
+            ref int notes100,
+            ref decimal totalWithdrawn,
+            ref decimal depositedTotal)
         {
             if (!AuthenticateUser())
             {
@@ -432,6 +487,7 @@ namespace BankAtm
                     out int choice
                 );
 
+
                 if (!isValidChoice)
                 {
                     Console.WriteLine(
@@ -443,39 +499,56 @@ namespace BankAtm
                     switch (choice)
                     {
                         case 1:
+
                             CheckBalance(currentBalance);
+
                             break;
 
+
                         case 2:
+
                             Withdrawal(
                                 ref currentBalance,
                                 ref dailyWithdrawn,
                                 ref notes200,
-                                ref notes100
+                                ref notes100,
+                                ref totalWithdrawn
                             );
+
                             break;
+
 
                         case 3:
-                            currentBalance = Deposit(
-                                currentBalance,
+
+                            Deposit(
+                                ref currentBalance,
                                 ref notes200,
-                                ref notes100
+                                ref notes100,
+                                ref depositedTotal
                             );
+
                             break;
 
+
                         case 4:
+
                             Exit();
 
                             isActiveLoop = false;
+
                             break;
 
+
                         default:
+
                             Console.WriteLine(
                                 "Invalid choice. Please select a valid option."
                             );
+
                             break;
                     }
                 }
+
 
                 if (isActiveLoop)
                 {
@@ -487,8 +560,13 @@ namespace BankAtm
                 }
             }
 
+
+            // Display Session Summary
+
             DisplaySessionSummary(
                 openingBalance,
+                totalWithdrawn,
+                depositedTotal,
                 currentBalance
             );
         }
@@ -499,19 +577,33 @@ namespace BankAtm
         static void Main(string[] args)
         {
             decimal openingBalance = 15000m;
+
             decimal currentBalance = openingBalance;
+
+            decimal depositedTotal = 0m;
+
+            decimal totalWithdrawn = 0m;
 
             decimal dailyWithdrawn = 0m;
 
+
+            // ATM Banknote Inventory
+
             int notes200 = 20;
+
             int notes100 = 30;
+
+
+            // Run ATM Application
 
             RunApp(
                 ref currentBalance,
                 openingBalance,
                 ref dailyWithdrawn,
                 ref notes200,
-                ref notes100
+                ref notes100,
+                ref totalWithdrawn,
+                ref depositedTotal
             );
         }
     }
