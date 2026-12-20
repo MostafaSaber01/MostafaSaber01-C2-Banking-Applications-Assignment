@@ -19,7 +19,7 @@
         static string FullName()
         {
             Console.Write("Enter your full name: ");
-            string fullName = Console.ReadLine().Trim();
+            string fullName = Console.ReadLine()?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(fullName))
             {
                 Console.WriteLine("Invalid full name. Please try again.");
@@ -27,6 +27,7 @@
             }
             return fullName;
         }
+
         static void Main(string[] args)
         {
             HelloMessage();
