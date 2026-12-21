@@ -12,13 +12,27 @@ namespace SmartLoanManagement
             Console.WriteLine("====================================");
         }
 
+
         static DateTime ApplicationDate()
         {
-            Console.Write("Enter application date (dd/MM/yyyy): ");
+            while (true)
+            {
+                Console.Write("Enter application date (dd/MM/yyyy): ");
 
-            string input = Console.ReadLine()?.Trim() ?? string.Empty;
+                string input = Console.ReadLine()?.Trim() ?? string.Empty;
 
-            return DateTime.ParseExact(input, "dd/MM/yyyy", null);
+                if (DateTime.TryParseExact(
+                    input,
+                    "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out DateTime applicationDate))
+                {
+                    return applicationDate;
+                }
+
+                Console.WriteLine("Invalid date. Please try again.");
+            }
         }
 
         static string FullName()
@@ -80,15 +94,56 @@ namespace SmartLoanManagement
             return email;
         }
 
+        static DateTime DateOfBirth(DateTime applicationDate)
+        {
+            while (true)
+            {
+                Console.Write("Enter your date of birth (dd/MM/yyyy): ");
+
+                string dateOfBirthInput = Console.ReadLine()?.Trim() ?? string.Empty;
+
+                bool isValidDateOfBirth = DateTime.TryParseExact(
+                    dateOfBirthInput,
+                    "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out DateTime dateOfBirth
+                );
+
+                if (isValidDateOfBirth && dateOfBirth.Date < applicationDate.Date)
+                {
+                    return dateOfBirth;
+                }
+
+                Console.WriteLine("Invalid Date Of Birth. Please try again.");
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         static void Main(string[] args)
         {
             HelloMessage();
-
-            Console.WriteLine($"Application Date: {ApplicationDate()}");
+            DateTime appDate = ApplicationDate();
+            //Console.WriteLine($"Application Date: {}");
             Console.WriteLine($"Full Name: {FullName()}");
             Console.WriteLine($"Email: {Email()}");
             Console.WriteLine($"National ID: **********{NationalID()[10..14]}");
-
+            Console.WriteLine($"Date Of Birth {DateOfBirth(appDate).Date}");
             Console.ReadLine();
         }
     }
