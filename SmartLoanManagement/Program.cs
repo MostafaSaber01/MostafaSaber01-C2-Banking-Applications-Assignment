@@ -144,6 +144,27 @@ namespace SmartLoanManagement
         }
 
 
+        static decimal MonthlyNetIncome()
+        {
+            while (true)
+            {
+                Console.Write("Enter your monthly net income (EGP): ");
+
+                string userInput = Console.ReadLine()?.Trim() ?? string.Empty;
+
+                bool isValidIncome = decimal.TryParse(userInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal netIncome);
+
+                
+
+                if (isValidIncome && netIncome > 0)
+                {
+                    return netIncome;
+                }
+
+                Console.WriteLine("Invalid income. Please enter a valid amount greater than zero.");
+            }
+        }
+
 
 
 
@@ -167,6 +188,7 @@ namespace SmartLoanManagement
             Console.WriteLine($"Email: {Email()}");
             Console.WriteLine($"National ID: **********{NationalID()[10..14]}");
             Console.WriteLine($"Date Of Birth {DateOfBirth(appDate)}");
+            Console.WriteLine($"Monthly Net Income {MonthlyNetIncome()}");
             Console.ReadLine();
         }
     }
