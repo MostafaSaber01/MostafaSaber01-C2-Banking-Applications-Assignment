@@ -154,7 +154,7 @@ namespace SmartLoanManagement
 
                 bool isValidIncome = decimal.TryParse(userInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal netIncome);
 
-                
+
 
                 if (isValidIncome && netIncome > 0)
                 {
@@ -166,6 +166,24 @@ namespace SmartLoanManagement
         }
 
 
+        static decimal MonthlyLivingExpenses()
+        {
+            while (true)
+            {
+                Console.Write("Enter Your Monthly Expenses: ");   //X
+                string userInputMonthlyExpenses = Console.ReadLine()?.Trim() ?? string.Empty;
+                bool isValidExpenses = decimal.TryParse(userInputMonthlyExpenses, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal monthlyExpenses);
+
+                if (isValidExpenses && monthlyExpenses >=0)
+                {
+                    return monthlyExpenses;
+                }
+
+                Console.WriteLine("Invalid Expenses. Please enter a valid amount ");
+
+
+            }
+        }
 
 
 
