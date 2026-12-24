@@ -170,7 +170,7 @@ namespace SmartLoanManagement
         {
             while (true)
             {
-                Console.Write("Enter Your Monthly Expenses: ");   //X
+                Console.Write("Enter Your Monthly Expenses: ");   
                 string userInputMonthlyExpenses = Console.ReadLine()?.Trim() ?? string.Empty;
                 bool isValidExpenses = decimal.TryParse(userInputMonthlyExpenses, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal monthlyExpenses);
 
@@ -185,7 +185,24 @@ namespace SmartLoanManagement
             }
         }
 
+        static decimal ExistingMonthlyDebtPayments()
+        {
+            while (true)
+            {
+                Console.Write("Enter Your Existing Monthly Debt Payments (EGP): ");
+                string userInputDebtPayments = Console.ReadLine()?.Trim() ?? string.Empty;
+                bool isValidDebtPayments = decimal.TryParse(userInputDebtPayments, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal monthlyDebtPayments);
 
+                if (isValidDebtPayments && monthlyDebtPayments >= 0)
+                {
+                    return monthlyDebtPayments;
+                }
+
+                Console.WriteLine("Invalid Debt Payments. Please enter a valid amount greater than or equal to zero.");
+
+
+            }
+        }
 
 
 
