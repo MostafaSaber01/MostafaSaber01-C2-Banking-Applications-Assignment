@@ -120,6 +120,29 @@ namespace SmartLoanManagement
         }
 
 
+        static DateTime EmploymentStartDate(DateTime applicationDate)
+        {
+            while (true)
+            {
+                Console.Write("Enter your date of Start Employment (dd/MM/yyyy): ");
+                string employmentStartDateInput = Console.ReadLine()?.Trim() ?? string.Empty;
+                bool isValidEmploymentStartDateInput = DateTime.TryParseExact(
+                    employmentStartDateInput,
+                    "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out DateTime dateOfEmploymentStartDate
+                );
+
+                if (isValidEmploymentStartDateInput && dateOfEmploymentStartDate.Date <= applicationDate.Date)
+                {
+                    return dateOfEmploymentStartDate;
+                }
+                Console.WriteLine("Invalid Date Of Start Employment. Please try again.");
+
+            }
+        }
+
 
 
 
@@ -143,7 +166,7 @@ namespace SmartLoanManagement
             Console.WriteLine($"Full Name: {FullName()}");
             Console.WriteLine($"Email: {Email()}");
             Console.WriteLine($"National ID: **********{NationalID()[10..14]}");
-            Console.WriteLine($"Date Of Birth {DateOfBirth(appDate).Date}");
+            Console.WriteLine($"Date Of Birth {DateOfBirth(appDate)}");
             Console.ReadLine();
         }
     }
