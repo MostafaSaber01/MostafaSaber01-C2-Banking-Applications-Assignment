@@ -223,6 +223,32 @@ namespace SmartLoanManagement
             }
         }
 
+        static int DurationInMonths()
+        {
+            while (true)
+            {
+                Console.Write("Enter Loan Duration (Months): ");
+
+                string userInputDuration =
+                    Console.ReadLine()?.Trim() ?? string.Empty;
+
+                bool isValidDuration = int.TryParse(
+                    userInputDuration,
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out int durationInMonths
+                );
+
+                if (isValidDuration && durationInMonths > 0)
+                {
+                    return durationInMonths;
+                }
+
+                Console.WriteLine(
+                    "Invalid Duration. Please enter a valid number of months greater than zero."
+                );
+            }
+        }
 
 
 
