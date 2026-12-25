@@ -251,7 +251,32 @@ namespace SmartLoanManagement
         }
 
 
+        static decimal AnnualInterestRate()
+        {
+            while (true)
+            {
+                Console.Write("Enter Annual Interest Rate (%): ");
 
+                string userInputInterestRate =
+                    Console.ReadLine()?.Trim() ?? string.Empty;
+
+                bool isValidInterestRate = decimal.TryParse(
+                    userInputInterestRate,
+                    NumberStyles.Number,
+                    CultureInfo.InvariantCulture,
+                    out decimal annualInterestRate
+                );
+
+                if (isValidInterestRate && annualInterestRate > 0)
+                {
+                    return annualInterestRate;
+                }
+
+                Console.WriteLine(
+                    "Invalid Interest Rate. Please enter a valid rate greater than zero."
+                );
+            }
+        }
 
 
 
